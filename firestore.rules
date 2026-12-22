@@ -1,0 +1,455 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && (id == '' || isValidId(id));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTransactionType(t) {
+      return t is string && (t == 'EXPENSE' || t == 'INCOME' || t == 'TRANSFER');
+    }
+
+    function isValidCategoryType(t) {
+      return t is string && (t == 'EXPENSE' || t == 'INCOME');
+    }
+
+    function isValidCurrency(c) {
+      return c is string && (c == 'TRY' || c == 'USD' || c == 'EUR');
+    }
+
+    function isValidAccountGroup(g) {
+      return g is string && (g == 'CASH' || g == 'BANK' || g == 'CREDIT_CARD' || g == 'INVESTMENT' || g == 'OTHER');
+    }
+
+    function isValidDebtDirection(d) {
+      return d is string && (d == 'MY_DEBT' || d == 'OWED_TO_ME');
+    }
+
+    function isValidRecurrencePeriod(p) {
+      return p is string && (p == 'DAILY' || p == 'WEEKLY' || p == 'MONTHLY' || p == 'YEARLY' || p == 'CUSTOM');
+    }
+
+    function isValidRecurrenceUnit(u) {
+      return u is string && (u == 'DAY' || u == 'WEEK' || u == 'MONTH' || u == 'YEAR');
+    }
+
+    // Entity validation helpers (Anti-Update-Gap)
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidTransactionType(data.type) &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             (!('currency' in data) || isValidCurrency(data.currency)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 100 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 1000)) &&
+             (!('deviceLabel' in data) || (data.deviceLabel is string && data.deviceLabel.size() <= 40)) &&
+             (!('stockTicker' in data) || (data.stockTicker is string && data.stockTicker.size() <= 15)) &&
+             (!('stockQuantity' in data) || (data.stockQuantity is number && data.stockQuantity >= 0 && data.stockQuantity <= 10000000)) &&
+             (!('stockUnitPrice' in data) || (data.stockUnitPrice is number && data.stockUnitPrice >= 0 && data.stockUnitPrice <= 10000000)) &&
+             (!('commission' in data) || (data.commission is number && data.commission >= 0 && data.commission <= 10000000)) &&
+             (!('accountId' in data) || isValidOptionalId(data.accountId)) &&
+             (!('accountName' in data) || (data.accountName is string && data.accountName.size() <= 50)) &&
+             (!('toAccountId' in data) || isValidOptionalId(data.toAccountId)) &&
+             (!('toAccountName' in data) || (data.toAccountName is string && data.toAccountName.size() <= 50)) &&
+             (!('installmentGroupId' in data) || isValidOptionalId(data.installmentGroupId)) &&
+             (!('installmentIndex' in data) || (data.installmentIndex is int && data.installmentIndex >= 1 && data.installmentIndex <= 36)) &&
+             (!('installmentCount' in data) || (data.installmentCount is int && data.installmentCount >= 2 && data.installmentCount <= 36)) &&
+             (!('settlementDate' in data) || data.settlementDate is timestamp) &&
+             data.transactionDate is timestamp &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccount(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             isValidAccountGroup(data.group) &&
+             data.initialBalance is number && data.initialBalance >= -100000000 && data.initialBalance <= 100000000 &&
+             isValidCurrency(data.currency) &&
+             (!('statementDay' in data) || (data.statementDay is int && data.statementDay >= 1 && data.statementDay <= 31)) &&
+             (!('dueDay' in data) || (data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 31)) &&
+             (!('allowNegativeBalance' in data) || data.allowNegativeBalance is bool) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDebt(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80 &&
+             isValidDebtDirection(data.direction) &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             isValidCurrency(data.currency) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.isSettled is bool &&
+             (!('linkedTransactionId' in data) || isValidOptionalId(data.linkedTransactionId)) &&
+             (!('dueDate' in data) || data.dueDate is timestamp) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidCurrency(data.currency) &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.monthlyBudget is number && data.monthlyBudget >= 0 && data.monthlyBudget <= 100000000 &&
+             (!('categoryBudgets' in data) || (data.categoryBudgets is map && data.categoryBudgets.size() <= 30)) &&
+             (!('expenseCategoryOrder' in data) || (data.expenseCategoryOrder is list && data.expenseCategoryOrder.size() <= 60)) &&
+             (!('incomeCategoryOrder' in data) || (data.incomeCategoryOrder is list && data.incomeCategoryOrder.size() <= 60)) &&
+             (!('accountGroupOrder' in data) || (data.accountGroupOrder is list && data.accountGroupOrder.size() <= 10)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomCategory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             isValidCategoryType(data.type) &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidRecurringCustomInterval(data) {
+      return (
+        data.period != 'CUSTOM' &&
+        !('customIntervalValue' in data) &&
+        !('customIntervalUnit' in data)
+      ) || (
+        data.period == 'CUSTOM' &&
+        ('customIntervalValue' in data) &&
+        data.customIntervalValue is int &&
+        data.customIntervalValue >= 1 && data.customIntervalValue <= 365 &&
+        ('customIntervalUnit' in data) &&
+        isValidRecurrenceUnit(data.customIntervalUnit)
+      );
+    }
+
+    function isValidRecurringRule(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidCategoryType(data.type) &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             isValidCurrency(data.currency) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+             data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 100 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 1000)) &&
+             (!('accountId' in data) || isValidOptionalId(data.accountId)) &&
+             (!('accountName' in data) || (data.accountName is string && data.accountName.size() <= 50)) &&
+             isValidRecurrencePeriod(data.period) &&
+             isValidRecurringCustomInterval(data) &&
+             data.nextRunAt is timestamp &&
+             (!('lastGeneratedAt' in data) || data.lastGeneratedAt is timestamp) &&
+             data.isActive is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.email is string && data.email.size() <= 120 &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             (!('lastDevice' in data) || (data.lastDevice is string && data.lastDevice.size() <= 40)) &&
+             (!('transactionCount' in data) || (data.transactionCount is int && data.transactionCount >= 0 && data.transactionCount <= 1000000)) &&
+             (!('accountCount' in data) || (data.accountCount is int && data.accountCount >= 0 && data.accountCount <= 10000)) &&
+             (!('debtCount' in data) || (data.debtCount is int && data.debtCount >= 0 && data.debtCount <= 10000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.lastSeenAt is timestamp && data.lastSeenAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOpeningHolding(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.ticker is string && data.ticker.size() >= 1 && data.ticker.size() <= 15 &&
+             data.lots is number && data.lots > 0 && data.lots <= 10000000 &&
+             data.avgCostPerLotTry is number && data.avgCostPerLotTry >= 0 && data.avgCostPerLotTry <= 10000000 &&
+             (!('accountId' in data) || isValidOptionalId(data.accountId)) &&
+             (!('accountName' in data) || (data.accountName is string && data.accountName.size() <= 50)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Owner-only user registry profile document (admin console can browse all users; clients cannot list peers)
+    match /users/{userId} {
+      allow list: if false;
+      allow get: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'email', 'displayName',
+                         'createdAt', 'lastSeenAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'email', 'displayName', 'photoUrl', 'lastDevice',
+                         'transactionCount', 'accountCount', 'debtCount',
+                         'createdAt', 'lastSeenAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'email', 'displayName', 'photoUrl', 'lastDevice',
+                         'transactionCount', 'accountCount', 'debtCount',
+                         'lastSeenAt', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // 1. User transactions subcollection
+    match /users/{userId}/transactions/{transactionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(transactionId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(transactionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'type', 'amount', 'currency', 'category', 'merchant',
+                         'paymentMethod', 'transactionDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'type', 'amount', 'currency', 'category', 'merchant',
+                         'paymentMethod', 'note', 'deviceLabel', 'stockTicker',
+                         'stockQuantity', 'stockUnitPrice', 'commission',
+                         'accountId', 'accountName', 'toAccountId', 'toAccountName',
+                         'installmentGroupId', 'installmentIndex', 'installmentCount',
+                         'settlementDate', 'transactionDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTransaction(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(transactionId) &&
+                       isValidTransaction(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'type', 'amount', 'currency', 'category', 'merchant',
+                         'paymentMethod', 'note', 'deviceLabel', 'stockTicker',
+                         'stockQuantity', 'stockUnitPrice', 'commission',
+                         'accountId', 'accountName', 'toAccountId', 'toAccountName',
+                         'installmentGroupId', 'installmentIndex', 'installmentCount',
+                         'settlementDate', 'transactionDate', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(transactionId);
+    }
+
+    // 2. User accounts subcollection
+    match /users/{userId}/accounts/{accountId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(accountId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'group', 'initialBalance', 'currency',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'group', 'initialBalance', 'currency',
+                         'statementDay', 'dueDay', 'allowNegativeBalance', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAccount(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       isValidAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'group', 'initialBalance', 'currency',
+                         'statementDay', 'dueDay', 'allowNegativeBalance', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(accountId);
+    }
+
+    // 3. User debts subcollection
+    match /users/{userId}/debts/{debtId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(debtId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(debtId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'personName', 'direction', 'amount', 'currency',
+                         'isSettled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'personName', 'direction', 'amount', 'currency',
+                         'note', 'isSettled', 'linkedTransactionId', 'dueDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDebt(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(debtId) &&
+                       isValidDebt(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'personName', 'direction', 'amount', 'currency',
+                         'note', 'isSettled', 'linkedTransactionId', 'dueDate', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(debtId);
+    }
+
+    // 4. User synced preferences document (strictly restricted to 'preferences')
+    match /users/{userId}/settings/{settingId} {
+      allow list: if false;
+      allow get: if isOwner(userId) && settingId == 'preferences';
+
+      allow create: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().keys().hasAll([
+                         'userId', 'currency', 'reminderEnabled',
+                         'reminderHour', 'reminderMinute', 'monthlyBudget',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'currency', 'reminderEnabled',
+                         'reminderHour', 'reminderMinute', 'monthlyBudget', 'categoryBudgets',
+                         'expenseCategoryOrder', 'incomeCategoryOrder', 'accountGroupOrder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       isValidUserSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'currency', 'reminderEnabled', 'reminderHour',
+                         'reminderMinute', 'monthlyBudget', 'categoryBudgets',
+                         'expenseCategoryOrder', 'incomeCategoryOrder', 'accountGroupOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && settingId == 'preferences';
+    }
+
+    // 5. User custom categories subcollection
+    match /users/{userId}/categories/{categoryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(categoryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'type', 'iconKey', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'type', 'iconKey', 'createdAt'
+                       ]) &&
+                       isValidCustomCategory(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       isValidCustomCategory(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'type', 'iconKey'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(categoryId);
+    }
+
+    // 6. User recurring rules subcollection
+    match /users/{userId}/recurring/{ruleId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(ruleId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(ruleId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'type', 'amount', 'currency', 'category',
+                         'merchant', 'paymentMethod', 'period', 'nextRunAt',
+                         'isActive', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'type', 'amount', 'currency', 'category',
+                         'merchant', 'paymentMethod', 'note', 'accountId', 'accountName',
+                         'period', 'customIntervalValue', 'customIntervalUnit',
+                         'nextRunAt', 'lastGeneratedAt', 'isActive',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidRecurringRule(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(ruleId) &&
+                       isValidRecurringRule(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'type', 'amount', 'currency', 'category', 'merchant',
+                         'paymentMethod', 'note', 'accountId', 'accountName',
+                         'period', 'customIntervalValue', 'customIntervalUnit',
+                         'nextRunAt', 'lastGeneratedAt', 'isActive', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(ruleId);
+    }
+
+    // 7. User opening BIST holdings subcollection (pre-existing stock positions excluded from transaction feed)
+    match /users/{userId}/openingHoldings/{holdingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(holdingId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(holdingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ticker', 'lots', 'avgCostPerLotTry', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ticker', 'lots', 'avgCostPerLotTry',
+                         'accountId', 'accountName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOpeningHolding(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(holdingId) &&
+                       isValidOpeningHolding(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'ticker', 'lots', 'avgCostPerLotTry',
+                         'accountId', 'accountName', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(holdingId);
+    }
+  }
+}

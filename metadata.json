@@ -1,0 +1,6 @@
+{
+  "name": "Cüzdanım",
+  "description": "Gelir ve giderlerinizi telefon ve tablet arasında anlık senkronize ederek takip edin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

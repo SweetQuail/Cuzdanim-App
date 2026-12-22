@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "A single income, expense, or account transfer record synced across a user's phone and tablet, with optional multi-currency, account, and BIST stock fields.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "type": { "type": "string", "enum": ["EXPENSE", "INCOME", "TRANSFER"], "description": "Expense, income, or transfer." },
+        "amount": { "type": "number", "description": "Positive monetary total amount (includes commission if stock purchase)." },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"], "description": "Optional transaction currency code (defaults to TRY)." },
+        "category": { "type": "string", "description": "Subject or category of the transaction (konu)." },
+        "merchant": { "type": "string", "description": "Where the expense happened, income came from, or transfer label." },
+        "paymentMethod": { "type": "string", "description": "Payment or transfer method." },
+        "note": { "type": "string", "description": "Optional note (up to 1000 chars)." },
+        "deviceLabel": { "type": "string", "description": "Optional label of the device that recorded or last edited the entry (Telefon/Tablet)." },
+        "stockTicker": { "type": "string", "description": "Optional Borsa Istanbul (BIST) ticker symbol, e.g. THYAO." },
+        "stockQuantity": { "type": "number", "description": "Optional number of shares/lots." },
+        "stockUnitPrice": { "type": "number", "description": "Optional price per share." },
+        "commission": { "type": "number", "description": "Optional brokerage or bank transfer (Havale/EFT) commission amount." },
+        "accountId": { "type": "string", "description": "Optional linked source or target account ID." },
+        "accountName": { "type": "string", "description": "Optional linked source or target account display name." },
+        "toAccountId": { "type": "string", "description": "Optional destination account ID for TRANSFER records." },
+        "toAccountName": { "type": "string", "description": "Optional destination account display name for TRANSFER records." },
+        "installmentGroupId": { "type": "string", "description": "Optional shared ID linking installment split records." },
+        "installmentIndex": { "type": "integer", "description": "Optional 1-based installment index (1-36)." },
+        "installmentCount": { "type": "integer", "description": "Optional total installment count (2-36)." },
+        "settlementDate": { "type": "string", "format": "date-time", "description": "Optional T+2 or immediate settlement date for BIST stock sale proceeds." },
+        "transactionDate": { "type": "string", "format": "date-time", "description": "Date and time when the transaction occurred." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": [
+        "userId",
+        "type",
+        "amount",
+        "category",
+        "merchant",
+        "paymentMethod",
+        "transactionDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccountRecord": {
+      "title": "AccountRecord",
+      "description": "User-defined wallet, bank account, credit card, or other financial account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Account display name (e.g. VakifBank, Yapi Kredi World)." },
+        "group": { "type": "string", "enum": ["CASH", "BANK", "CREDIT_CARD", "INVESTMENT", "OTHER"], "description": "Account category group." },
+        "initialBalance": { "type": "number", "description": "Starting balance in account currency." },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"], "description": "Account currency code." },
+        "statementDay": { "type": "integer", "description": "Optional credit card statement closing day (1-31)." },
+        "dueDay": { "type": "integer", "description": "Optional credit card payment due day (1-31)." },
+        "allowNegativeBalance": { "type": "boolean", "description": "Whether this account is allowed to go below zero." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "name", "group", "initialBalance", "currency", "createdAt", "updatedAt"]
+    },
+    "DebtRecord": {
+      "title": "DebtRecord",
+      "description": "Personal debt or receivable record linked optionally to a transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "personName": { "type": "string", "description": "Counterparty person or institution name." },
+        "direction": { "type": "string", "enum": ["MY_DEBT", "OWED_TO_ME"], "description": "Whether the user owes this debt or is owed." },
+        "amount": { "type": "number", "description": "Positive debt amount." },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"], "description": "Debt currency code." },
+        "note": { "type": "string", "description": "Optional note (up to 300 chars)." },
+        "isSettled": { "type": "boolean", "description": "Whether the debt is paid/closed." },
+        "linkedTransactionId": { "type": "string", "description": "Optional originating transaction ID." },
+        "dueDate": { "type": "string", "format": "date-time", "description": "Optional due date." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "personName", "direction", "amount", "currency", "isSettled", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user synced preferences including currency, monthly budget, and daily reminder settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"], "description": "Preferred display currency code." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether the daily expense/income reminder notification is enabled." },
+        "reminderHour": { "type": "integer", "description": "Reminder hour of day (0-23)." },
+        "reminderMinute": { "type": "integer", "description": "Reminder minute of hour (0-59)." },
+        "monthlyBudget": { "type": "number", "description": "Optional monthly expense budget limit (0 disables)." },
+        "categoryBudgets": { "type": "object", "description": "Optional map of expense category name to monthly budget limit (max 30 entries)." },
+        "expenseCategoryOrder": { "type": "array", "description": "Optional saved display order of expense categories." },
+        "incomeCategoryOrder": { "type": "array", "description": "Optional saved display order of income categories." },
+        "accountGroupOrder": { "type": "array", "description": "Optional saved display order of account groups." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": [
+        "userId",
+        "currency",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "monthlyBudget",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomCategory": {
+      "title": "CustomCategory",
+      "description": "User-defined income or expense subject/category.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Category display name." },
+        "type": { "type": "string", "enum": ["EXPENSE", "INCOME"], "description": "Expense or income." },
+        "iconKey": { "type": "string", "description": "Icon identifier key." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." }
+      },
+      "required": ["userId", "name", "type", "iconKey", "createdAt"]
+    },
+    "RecurringRuleRecord": {
+      "title": "RecurringRuleRecord",
+      "description": "Recurring income or expense rule scheduled daily, weekly, monthly, or yearly.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "type": { "type": "string", "enum": ["EXPENSE", "INCOME"], "description": "Expense or income." },
+        "amount": { "type": "number", "description": "Positive recurring amount." },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"], "description": "Rule currency code." },
+        "category": { "type": "string", "description": "Transaction category." },
+        "merchant": { "type": "string", "description": "Merchant, payer, or subscription title." },
+        "paymentMethod": { "type": "string", "description": "Payment method." },
+        "note": { "type": "string", "description": "Optional note." },
+        "accountId": { "type": "string", "description": "Optional linked account ID." },
+        "accountName": { "type": "string", "description": "Optional linked account display name." },
+        "period": { "type": "string", "enum": ["DAILY", "WEEKLY", "MONTHLY", "YEARLY", "CUSTOM"], "description": "Recurrence period." },
+        "customIntervalValue": { "type": "integer", "description": "Custom interval step count (1-365) when period is CUSTOM." },
+        "customIntervalUnit": { "type": "string", "enum": ["DAY", "WEEK", "MONTH", "YEAR"], "description": "Custom interval unit when period is CUSTOM." },
+        "nextRunAt": { "type": "string", "format": "date-time", "description": "Next scheduled generation date-time." },
+        "lastGeneratedAt": { "type": "string", "format": "date-time", "description": "Last generated execution timestamp." },
+        "isActive": { "type": "boolean", "description": "Whether this recurring rule is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": [
+        "userId",
+        "type",
+        "amount",
+        "currency",
+        "category",
+        "merchant",
+        "paymentMethod",
+        "period",
+        "nextRunAt",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud user registry profile stored at /users/{userId} for owner sync visibility and admin database inspection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "email": { "type": "string", "description": "User email address from Google Sign-In." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "lastDevice": { "type": "string", "description": "Optional label of the last synced device (Telefon/Tablet)." },
+        "transactionCount": { "type": "integer", "description": "Optional count of loaded transactions." },
+        "accountCount": { "type": "integer", "description": "Optional count of accounts." },
+        "debtCount": { "type": "integer", "description": "Optional count of debts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when first registered." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last active." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "email", "displayName", "createdAt", "lastSeenAt", "updatedAt"]
+    },
+    "BistOpeningHolding": {
+      "title": "BistOpeningHolding",
+      "description": "Pre-existing BIST stock holding tracked in portfolio without appearing in the transaction feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "ticker": { "type": "string", "description": "BIST ticker symbol (e.g. THYAO)." },
+        "lots": { "type": "number", "description": "Positive lot count." },
+        "avgCostPerLotTry": { "type": "number", "description": "Average cost per lot in TRY." },
+        "accountId": { "type": "string", "description": "Optional linked INVESTMENT account ID." },
+        "accountName": { "type": "string", "description": "Optional linked INVESTMENT account display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "ticker", "lots", "avgCostPerLotTry", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped user registry profile visible in the Firebase database console alongside user subcollections."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "User-owned income, expense, and transfer records synchronized across phone and tablet."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AccountRecord" },
+      "description": "User-owned cash, bank, credit card, and other financial accounts."
+    },
+    "/users/{userId}/debts/{debtId}": {
+      "schema": { "$ref": "#/entities/DebtRecord" },
+      "description": "User-owned personal debts and receivables."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User-owned synced preferences (document ID: preferences)."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CustomCategory" },
+      "description": "User-owned custom categories for expenses and income."
+    },
+    "/users/{userId}/recurring/{ruleId}": {
+      "schema": { "$ref": "#/entities/RecurringRuleRecord" },
+      "description": "User-owned recurring income/expense rules synchronized across devices."
+    },
+    "/users/{userId}/openingHoldings/{holdingId}": {
+      "schema": { "$ref": "#/entities/BistOpeningHolding" },
+      "description": "User-owned pre-existing BIST stock holdings excluded from the transaction feed."
+    }
+  }
+}

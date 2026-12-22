@@ -1,0 +1,201 @@
+<resources>
+    <string name="app_name">Cüzdanım</string>
+    <string name="app_tagline">Gelir, gider ve hesapların her zaman elinin altında.</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Özet</string>
+    <string name="nav_transactions">Hareketler</string>
+    <string name="nav_accounts">Hesaplar</string>
+    <string name="nav_analytics">Analiz</string>
+    <string name="nav_debts">Borçlar</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Auth -->
+    <string name="auth_title">Cüzdanım’a Hoş Geldiniz</string>
+    <string name="auth_subtitle">Harcamalarınızı ve gelirlerinizi hesabınızda güvenle saklayın, dilediğiniz zaman senkronize edin.</string>
+    <string name="auth_feature_sync">Wi-Fi veya mobil veri tercihiyle bulut senkronizasyonu</string>
+    <string name="auth_feature_detail">Fiş tarama, döviz/TL çeviri ve BIST hisse takibi</string>
+    <string name="auth_feature_reminder">Ana ekran widget’ı ve günlük hatırlatıcı ile tek tuşta kayıt</string>
+    <string name="auth_sign_in_google">Google ile Giriş Yap</string>
+    <string name="auth_security_note">Verileriniz yalnızca Google hesabınıza özel olarak güvenle saklanır.</string>
+    <string name="auth_error_missing_config">Google giriş yapılandırması bulunamadı.</string>
+    <string name="auth_error_unexpected">Beklenmeyen bir kimlik doğrulama yanıtı alındı.</string>
+    <string name="auth_error_failed">Giriş yapılamadı. Lütfen tekrar deneyin.</string>
+    <string name="auth_error_no_activity">Giriş penceresi başlatılamadı.</string>
+
+    <!-- General Actions -->
+    <string name="action_add">Ekle</string>
+    <string name="action_quick_add">Hızlı Kayıt</string>
+    <string name="action_add_expense">Gider Ekle</string>
+    <string name="action_add_income">Gelir Ekle</string>
+    <string name="action_add_transfer">Transfer</string>
+    <string name="action_add_account">Hesap Ekle</string>
+    <string name="action_add_debt">Borç Ekle</string>
+    <string name="action_scan_receipt">Fiş Tara</string>
+    <string name="action_sync_now">Şimdi Senkronize Et</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_update">Güncelle</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_retry">Tekrar Dene</string>
+    <string name="action_undo">Geri Al</string>
+    <string name="action_see_all">Tümünü Gör</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_sign_in_sync">Google ile Giriş Yap ve Eşitle</string>
+    <string name="action_sign_out">Çıkış Yap</string>
+    <string name="action_export_csv">CSV Dışa Aktar</string>
+    <string name="action_import_csv">CSV İçeri Aktar</string>
+    <string name="action_test_reminder">Örnek Bildirim Gönder</string>
+    <string name="action_add_category">Kategori Ekle</string>
+    <string name="action_load_more">Daha Fazla Yükle</string>
+    <string name="action_load_older_records">Daha Eski Kayıtları Yükle</string>
+    <string name="action_reset_all">Tüm Verileri Sıfırla</string>
+
+    <!-- Labels -->
+    <string name="label_expense">Gider</string>
+    <string name="label_income">Gelir</string>
+    <string name="label_transfer">Transfer</string>
+    <string name="label_all">Tümü</string>
+    <string name="label_net_all">Tümü (Net)</string>
+    <string name="label_net_balance">Net Bakiye</string>
+    <string name="label_this_month">Bu Ay</string>
+    <string name="label_last_month">Geçen Ay</string>
+    <string name="label_all_time">Tüm Zamanlar</string>
+    <string name="label_monthly_budget">Aylık Harcama Limiti</string>
+    <string name="label_budget_remaining">Limit kalan: %1$s</string>
+    <string name="label_budget_exceeded">Limit aşımı: %1$s</string>
+    <string name="label_quick_templates">Hızlı Şablonlar</string>
+    <string name="label_recent_entries">Son Hareketler</string>
+    <string name="label_category_summary">Konu Dağılımı</string>
+    <string name="label_payment_breakdown">Ödeme Yöntemine Göre</string>
+    <string name="label_top_merchants">En Çok İşlem Yapılan Yerler</string>
+    <string name="label_monthly_trend">Aylık Nakit Akışı</string>
+    <string name="label_synced">Senkronize</string>
+    <string name="label_syncing">Eşitleniyor…</string>
+    <string name="label_offline">Çevrimdışı</string>
+    <string name="label_local_mode">Yerel Mod</string>
+    <string name="label_pending_sync">Bekliyor</string>
+    <string name="label_sync_paused_wifi">Wi-Fi Bekleniyor</string>
+    <string name="label_sync_paused_cellular">Mobil Veri Bekleniyor</string>
+    <string name="label_device_phone">Telefon</string>
+    <string name="label_device_tablet">Tablet</string>
+    <string name="label_calculator">Hesap Makinesi</string>
+    <string name="label_my_debts">Benim Borçlarım</string>
+    <string name="label_owed_to_me">Bana Olan Borçlar</string>
+
+    <!-- Entry Form -->
+    <string name="entry_title_new">Yeni Kayıt</string>
+    <string name="entry_title_edit">Kaydı Düzenle</string>
+    <string name="entry_amount_label">Tutar</string>
+    <string name="entry_amount_hint">0,00</string>
+    <string name="entry_category_label">Konu / Kategori</string>
+    <string name="entry_merchant_expense_label">Nereye?</string>
+    <string name="entry_merchant_income_label">Nereden?</string>
+    <string name="entry_merchant_hint">Mağaza, kişi veya kurum adı girin…</string>
+    <string name="entry_payment_label">Ödeme Yöntemi</string>
+    <string name="entry_account_label">Hesap</string>
+    <string name="entry_from_account_label">Kaynak Hesap</string>
+    <string name="entry_to_account_label">Hedef Hesap</string>
+    <string name="entry_eft_commission_label">Havale / EFT Komisyonu</string>
+    <string name="entry_date_label">Tarih ve Saat</string>
+    <string name="entry_note_label">Not</string>
+    <string name="entry_note_hint">Açıklama ekleyin…</string>
+    <string name="entry_error_amount">Lütfen 0’dan büyük geçerli bir tutar girin.</string>
+    <string name="entry_error_merchant">Lütfen nereden/nereye bilgisini girin.</string>
+    <string name="entry_error_category">Lütfen bir kategori seçin.</string>
+    <string name="entry_error_transfer_accounts">Lütfen farklı iki kaynak ve hedef hesap seçin.</string>
+    <string name="entry_scanning_receipt">Fiş taranıyor ve bilgiler dolduruluyor…</string>
+    <string name="entry_camera_permission_denied">Kamera izni verilmedi. Galeriden fiş seçebilirsiniz.</string>
+
+    <!-- BIST -->
+    <string name="bist_section_title">Borsa İstanbul (BIST) Detayları</string>
+    <string name="bist_ticker_label">Hisse Kodu</string>
+    <string name="bist_quantity_label">Adet (Lot)</string>
+    <string name="bist_unit_price_label">Birim Fiyat (₺)</string>
+    <string name="bist_commission_label">Komisyon (₺)</string>
+
+    <!-- Widgets -->
+    <string name="widget_quick_card_desc">Net bakiye, aylık özet ve tek tuşla gider/gelir ekleme kartı.</string>
+    <string name="widget_quick_bar_desc">Net bakiye, aylık gider ve hızlı işlem çubuğu (her boyuta uyarlanır).</string>
+    <string name="widget_quick_square_desc">Kare özet kartı: net bakiye, aylık tutarlar ve 4 hızlı tuş (her boyuta uyarlanır).</string>
+    <string name="widget_quick_mini_desc">Küçük net bakiye ve hızlı gider/gelir kısayolu (her boyuta uyarlanır).</string>
+    <string name="widget_quick_large_desc">Geniş finans paneli: net bakiye, özet kutuları ve son hareketler (her boyuta uyarlanır).</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_title">Henüz kayıt yok</string>
+    <string name="empty_subtitle">İlk gelir veya giderinizi ekleyerek takip etmeye başlayın.</string>
+    <string name="empty_search_title">Eşleşen kayıt bulunamadı</string>
+    <string name="empty_search_subtitle">Filtreleri veya arama metnini değiştirerek tekrar deneyin.</string>
+    <string name="search_hint">Nereden, konu veya not ara…</string>
+    <string name="delete_confirm_title">Kayıt Silinsin mi?</string>
+    <string name="delete_confirm_body">“%1$s” (%2$s) kaydı silinecektir.</string>
+    <string name="sign_out_confirm_title">Çıkış Yapılsın mı?</string>
+    <string name="sign_out_confirm_body">Verileriniz bulutta güvende kalır. Tekrar giriş yaptığınızda yeniden yüklenir.</string>
+    <string name="reset_confirm_title">Tüm Veriler Sıfırlansın mı?</string>
+    <string name="reset_confirm_body">Tüm gelir, gider, hesap, borç, özel kategori ve ayar kayıtlarınız kalıcı olarak silinecek ve uygulama başa dönecektir. Bu işlem geri alınamaz.</string>
+    <string name="detail_select_prompt">Detayları görmek veya düzenlemek için soldan bir hareket seçin.</string>
+
+    <!-- Notifications & Reminders -->
+    <string name="reminder_channel_name">Günlük Hatırlatıcı</string>
+    <string name="reminder_channel_desc">Günlük gelir ve gider kaydı için hatırlatma bildirimleri</string>
+    <string name="due_reminder_channel_name">Vade ve Ekstre Hatırlatıcıları</string>
+    <string name="due_reminder_channel_desc">Tekrarlayan ödemeler, borçlar ve kredi kartı son ödeme günü için 1 gün önce hatırlatma</string>
+    <string name="quick_tile_expense_label">Gider Ekle</string>
+    <string name="reminder_notif_title">Bugünkü harcamalarınızı kaydettiniz mi?</string>
+    <string name="reminder_notif_body">Hızlıca gider veya gelir eklemek için dokunun.</string>
+    <string name="settings_reminder_title">Günlük Hatırlatıcı</string>
+    <string name="settings_reminder_desc">Her gün belirlediğiniz saatte kayıt hatırlatması alın.</string>
+    <string name="settings_reminder_time">Hatırlatma Saati</string>
+    <string name="settings_permission_denied">Bildirim izni verilmedi. Hatırlatıcı için uygulama ayarlarından izin verebilirsiniz.</string>
+    <string name="settings_test_sent">Örnek hatırlatma bildirimi gönderildi.</string>
+
+    <!-- Settings & Security -->
+    <string name="settings_account_title">Hesap ve Senkronizasyon</string>
+    <string name="settings_account_local_title">Yerel Mod (Giriş Yapılmadı)</string>
+    <string name="settings_account_local_desc">Kayıtlarınız şu an yalnızca bu cihazda saklanır. Telefon ve tablet arasında eşitlemek için Google ile giriş yapın.</string>
+    <string name="settings_sync_mode_title">Senkronizasyon Ağı</string>
+    <string name="settings_sync_mode_label">Senkronizasyon Ağı Tercihi</string>
+    <string name="sync_signin_prompt_title">Bulut Senkronizasyonu</string>
+    <string name="sync_signin_prompt_body">Telefon ve tablet arasında kayıtlarınızı eşitlemek için Google hesabınızla giriş yapın. Mevcut yerel kayıtlarınız hesabınıza aktarılır.</string>
+    <string name="settings_preferences_title">Tercihler</string>
+    <string name="settings_security_title">Uygulama Kilidi</string>
+    <string name="settings_security_desc">Uygulamaya girişte PIN kodu, parola veya biyometrik doğrulama isteyin.</string>
+    <string name="settings_currency_label">Varsayılan Para Birimi</string>
+    <string name="settings_budget_label">Aylık Harcama Limiti</string>
+    <string name="settings_budget_desc">Belirlediğiniz aylık tutar aşıldığında özet ekranında uyarı gösterilir.</string>
+    <string name="settings_budget_unset">Limit yok</string>
+    <string name="settings_theme_label">Görünüm</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
+    <string name="settings_categories_title">Kategoriler</string>
+    <string name="settings_categories_empty">Kategori bulunamadı.</string>
+    <string name="settings_recurring_title">Tekrarlanan İşlemler ve Taksitler</string>
+    <string name="settings_recurring_empty">Henüz düzenli tekrarlanan bir gelir veya gider tanımlamadınız.</string>
+    <string name="settings_data_title">Veri ve Yedekleme</string>
+    <string name="settings_export_desc">Hareketlerinizi CSV olarak dışa aktarın veya mevcut bir CSV dosyasını içeri aktarın.</string>
+    <string name="settings_reset_desc">Tüm gelir, gider, hesap, borç ve özel kategorileri temizleyip uygulamayı sıfırlayın.</string>
+    <string name="settings_category_name_hint">Kategori adı</string>
+
+    <!-- Voice AI & Recurring -->
+    <string name="action_voice_entry">Sesli Kayıt</string>
+    <string name="voice_sheet_title">Sesli İşlem Asistanı</string>
+    <string name="voice_exit_confirm_title">Çıkmak İstediğinize Emin Misiniz?</string>
+    <string name="voice_exit_confirm_body">Onaylanmamış taslak kayıtlarınız silinecektir. Devam etmek istiyor musunuz?</string>
+    <string name="cd_voice_entry">Sesle gelir veya gider kaydet</string>
+    <string name="entry_recurrence_label">Tekrarlama Periyodu</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_auth_illustration">Gelir gider takip ve senkronizasyon görseli</string>
+    <string name="cd_empty_illustration">Boş defter görseli</string>
+    <string name="cd_quick_add">Yeni gelir, gider veya transfer ekle</string>
+    <string name="cd_clear_search">Aramayı temizle</string>
+    <string name="cd_edit_record">Kaydı düzenle</string>
+    <string name="cd_delete_record">Kaydı sil</string>
+    <string name="cd_sync_status">Bulut senkronizasyon durumu</string>
+    <string name="cd_manual_sync">Manuel senkronize et</string>
+    <string name="cd_fetch_bist_price">Güncel BIST fiyatını getir</string>
+    <string name="cd_back">Geri</string>
+    <string name="msg_loading">Verileriniz yükleniyor…</string>
+</resources>
