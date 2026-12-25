@@ -68,6 +68,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -360,6 +361,7 @@ fun AccountsAndDebtsScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .clipToBounds()
                     .testTag("accounts_subtab_pager"),
             ) { page ->
                 val currentSubTab = subTabs[page]
@@ -368,8 +370,11 @@ fun AccountsAndDebtsScreen(
                         .fillMaxSize()
                         .graphicsLayer {
                             val pageOffset = (subPagerState.currentPage - page) + subPagerState.currentPageOffsetFraction
-                            translationX = pageOffset * size.width * 0.78f
-                            alpha = (1f - abs(pageOffset) * 1.15f).coerceIn(0f, 1f)
+                            val distance = abs(pageOffset).coerceIn(0f, 1f)
+                            alpha = (1f - distance * 1.15f).coerceIn(0f, 1f)
+                            val scale = 1f - distance * 0.03f
+                            scaleX = scale
+                            scaleY = scale
                         },
                 ) {
                     if (currentSubTab == AccountsSubTab.ACCOUNTS) {
